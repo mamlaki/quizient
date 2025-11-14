@@ -137,9 +137,18 @@ export default class FileProcessor extends EventTarget {
   }
 
   private rowToQuestion(row: Row) {
+    const idnumber = row.ID?.trim() || undefined;
+    const generalFeedback = row.Feedback?.trim() || undefined;
+    const tagTexts = [row.Tag1, row.Tag2, row.Tag3]
+      .map(tag => tag?.trim())
+      .filter((tag): tag is string => Boolean(tag));
+
     const sharedElements = {
         name: { text: row.Title },
-        questiontext: { '@_format': 'html', text: { '#cdata': row.Question } }
+        questiontext: { '@_format': 'html', text: { '#cdata': row.Question } },
+        ...(generalFeedback ? { generalfeedback: { '@_format': 'html', text: { '#cdata': generalFeedback } } } : {}),
+        ...(idnumber ? { idnumber } : {}),
+        ...(tagTexts.length ? { tags: { tag: tagTexts.map(text => ({ text })) } } : {})
     };
 
     const questionType = row.Type?.toLowerCase(); // what is the question type/does it exist?
